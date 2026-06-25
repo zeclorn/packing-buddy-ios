@@ -2,10 +2,11 @@ import Foundation
 
 /// Thrown when an import payload fails validation. The message mirrors the web
 /// app's error text so behavior (and tests) stay in lockstep.
-public struct ImportError: Error, CustomStringConvertible, Equatable {
+public struct ImportError: Error, LocalizedError, CustomStringConvertible, Equatable {
     public let message: String
     public init(_ message: String) { self.message = message }
     public var description: String { message }
+    public var errorDescription: String? { message }
 }
 
 /// Validates a single garment's shape (type, color, wash rules). Port of

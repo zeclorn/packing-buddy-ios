@@ -100,10 +100,33 @@ extension JSONValue: Codable {
         switch self {
         case .null: try container.encodeNil()
         case .bool(let b): try container.encode(b)
-        case .number(let n): try container.encode(n)
+        case .number(let n):
+            // Encode whole numbers as integers so the output matches the web
+            // app (e.g. a wear limit serializes as `2`, not `2.0`).
+            if n.rounded() == n, abs(n) < 9_007_199_254_740_992 {
+                try container.encode(Int(n))
+            } else {
+                try container.encode(n)
+            }
         case .string(let s): try container.encode(s)
         case .array(let a): try container.encode(a)
         case .object(let o): try container.encode(o)
         }
+    }
+}
+
+public extension JSONValue {
+    /// Decodes a `JSONValue` tree from raw JSON `Data` (used by the importer).
+    init(data: Data) throws {
+        self = try JSONDecoder().decode(JSONValue.self, from: data)
+    }
+
+    /// Serializes this tree to pretty-printed JSON `Data`, matching the web
+    /// app's `JSON.stringify(payload, null, 2)` (2-space indent, sorted keys for
+    /// deterministic output).
+    func prettyData() throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+        return try encoder.encode(self)
     }
 }

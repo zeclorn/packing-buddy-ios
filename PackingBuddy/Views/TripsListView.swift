@@ -2,11 +2,14 @@ import SwiftUI
 import SwiftData
 import PackingBuddyCore
 
-/// Home screen: the list of trips, with create/delete. On iPad/Mac this is the
-/// primary column of a future split view; on iPhone it's a navigation stack.
+/// Home screen: the list of trips, with create/delete/import. On iPad/Mac this is
+/// the primary column of a future split view; on iPhone it's a navigation stack.
 struct TripsListView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \TripModel.createdAt, order: .reverse) private var trips: [TripModel]
+
+    @State private var showingImporter = false
+    @State private var importError: ImportAlert?
 
     var body: some View {
         NavigationStack {
@@ -27,15 +30,28 @@ struct TripsListView: View {
                         Label("Add Trip", systemImage: "plus")
                     }
                 }
+                ToolbarItem(placement: .secondaryAction) {
+                    Button {
+                        showingImporter = true
+                    } label: {
+                        Label("Import Trip", systemImage: "square.and.arrow.down")
+                    }
+                }
             }
             .overlay {
                 if trips.isEmpty {
                     ContentUnavailableView(
                         "No Trips",
                         systemImage: "suitcase",
-                        description: Text("Tap + to plan your first trip.")
+                        description: Text("Tap + to plan your first trip, or import one.")
                     )
                 }
+            }
+            .fileImporter(isPresented: $showingImporter, allowedContentTypes: [.json]) { result in
+                handleImport(result)
+            }
+            .alert(item: $importError) { alert in
+                Alert(title: Text(alert.title), message: Text(alert.message), dismissButton: .default(Text("OK")))
             }
         }
     }
@@ -54,6 +70,34 @@ struct TripsListView: View {
             context.delete(trips[index])
         }
     }
+
+    private func handleImport(_ result: Result<URL, Error>) {
+        switch result {
+        case .success(let url):
+            do {
+                switch try TripPersistence.parse(contentsOf: url) {
+                case .trip(let trip):
+                    TripPersistence.insert(trip, into: context)
+                case .suitcase:
+                    importError = ImportAlert(
+                        title: "Suitcase File",
+                        message: "This file is a suitcase export. Open a trip and import it from the Suitcase screen."
+                    )
+                }
+            } catch {
+                importError = ImportAlert(title: "Import Failed", message: error.localizedDescription)
+            }
+        case .failure(let error):
+            importError = ImportAlert(title: "Import Failed", message: error.localizedDescription)
+        }
+    }
+}
+
+/// A lightweight identifiable alert payload for import errors.
+struct ImportAlert: Identifiable {
+    let id = UUID()
+    let title: String
+    let message: String
 }
 
 /// One row in the trips list: name, date range, and trip length.

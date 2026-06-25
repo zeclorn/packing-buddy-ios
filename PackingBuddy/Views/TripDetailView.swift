@@ -7,6 +7,9 @@ import PackingBuddyCore
 struct TripDetailView: View {
     @Bindable var trip: TripModel
 
+    @State private var exportDocument: JSONDocument?
+    @State private var showingExporter = false
+
     private var startBinding: Binding<Date> {
         Binding(
             get: { AppDates.date(fromISO: trip.startDate) },
@@ -65,10 +68,32 @@ struct TripDetailView: View {
                     Label("Plan Days", systemImage: "calendar")
                 }
             }
+
+            Section {
+                Button {
+                    exportTrip()
+                } label: {
+                    Label("Export Trip (JSON)", systemImage: "square.and.arrow.up")
+                }
+            } footer: {
+                Text("Exports a Packing Buddy file compatible with the web app.")
+            }
         }
         .navigationTitle(trip.name.isEmpty ? "Trip" : trip.name)
         #if !os(macOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
+        .fileExporter(
+            isPresented: $showingExporter,
+            document: exportDocument,
+            contentType: .json,
+            defaultFilename: trip.snapshot().entireTripExportFilename
+        ) { _ in }
+    }
+
+    private func exportTrip() {
+        guard let data = try? trip.snapshot().entireTripExportPayload().prettyData() else { return }
+        exportDocument = JSONDocument(data: data)
+        showingExporter = true
     }
 }
