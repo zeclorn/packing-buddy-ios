@@ -1,0 +1,28 @@
+import SwiftUI
+import SwiftData
+
+@main
+struct PackingBuddyApp: App {
+    // Local-on-device store for now. When an Apple Developer account + iCloud
+    // container are ready, this is where CloudKit sync gets switched on via a
+    // ModelConfiguration with `cloudKitDatabase:` — the @Model shapes are already
+    // CloudKit-safe, so no data migration is required.
+    let container: ModelContainer = {
+        do {
+            let container = try ModelContainer(for: TripModel.self, GarmentModel.self, DayModel.self)
+            #if DEBUG
+            SampleData.seedIfRequested(into: container.mainContext)
+            #endif
+            return container
+        } catch {
+            fatalError("Failed to create ModelContainer: \(error)")
+        }
+    }()
+
+    var body: some Scene {
+        WindowGroup {
+            TripsListView()
+        }
+        .modelContainer(container)
+    }
+}
