@@ -35,6 +35,13 @@ struct TripDetailView: View {
         return dates.filter { !getCombinedWornGarmentIds(snapshot.days[$0]).isEmpty }.count
     }
 
+    /// Number of days where a garment is worn past its wear limit (engine-driven).
+    private var overWearDayCount: Int {
+        let snapshot = trip.snapshot()
+        let validation = computeDayValidation(snapshot, computeDayStates(snapshot))
+        return dates.filter { validation.byDate[$0] == false }.count
+    }
+
     var body: some View {
         Form {
             Section("Trip") {
@@ -54,6 +61,15 @@ struct TripDetailView: View {
                     }
                 }
                 LabeledContent("Garments", value: "\(trip.garments?.count ?? 0)")
+                if overWearDayCount > 0 {
+                    Label(
+                        "^[\(overWearDayCount) day](inflect: true) wear a garment past its limit",
+                        systemImage: "exclamationmark.triangle.fill"
+                    )
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+                    .accessibilityIdentifier("overWearWarning")
+                }
             }
 
             Section {
