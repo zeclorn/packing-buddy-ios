@@ -35,3 +35,29 @@ targets:
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_CFBundleDisplayName: Packing Buddy
         CODE_SIGN_STYLE: Automatic
+
+  PackingBuddyUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: PackingBuddyUITests
+    dependencies:
+      - target: PackingBuddy
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.zeclorn.PackingBuddyUITests
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_STYLE: Automatic
+
+schemes:
+  PackingBuddy:
+    build:
+      targets:
+        PackingBuddy: all
+    test:
+      targets:
+        - PackingBuddyUITests
+      gatherCoverageData: false
+    run:
+      config: Debug

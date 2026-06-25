@@ -37,11 +37,12 @@ extension GarmentModel {
         return "\(color.rawValue) \(type.rawValue)"
     }
 
-    /// Short laundry summary for the suitcase list.
+    /// Short laundry summary for the suitcase list. Pluralized manually because
+    /// this is a runtime `String` (SwiftUI only auto-inflects string literals).
     var wearDescription: String {
         if noWashRequired { return "No washing needed" }
         guard let limit = wearDaysBeforeDirty else { return "" }
-        return "Wash after ^[\(limit) wear](inflect: true)"
+        return "Wash after \(limit) \(limit == 1 ? "wear" : "wears")"
     }
 }
 

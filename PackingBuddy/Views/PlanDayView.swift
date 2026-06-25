@@ -139,7 +139,9 @@ struct PlanDayView: View {
     private var settingsSection: some View {
         Section("Day") {
             Toggle("Laundry day", isOn: $day.laundryDay)
+                .accessibilityIdentifier("laundryToggle")
             TextField("Location / activity", text: $day.locationActivity)
+                .accessibilityIdentifier("locationField")
         }
     }
 

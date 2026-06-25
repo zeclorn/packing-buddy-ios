@@ -34,6 +34,7 @@ struct DaysListView: View {
                     )
                 }
                 .buttonStyle(.plain)
+                .accessibilityIdentifier("dayRow")
             }
         }
         .navigationTitle("Plan Days")

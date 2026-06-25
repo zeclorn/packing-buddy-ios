@@ -62,11 +62,13 @@ struct TripDetailView: View {
                 } label: {
                     Label("Suitcase", systemImage: "suitcase.rolling")
                 }
+                .accessibilityIdentifier("suitcaseLink")
                 NavigationLink {
                     DaysListView(trip: trip)
                 } label: {
                     Label("Plan Days", systemImage: "calendar")
                 }
+                .accessibilityIdentifier("planDaysLink")
             }
 
             Section {
@@ -75,6 +77,7 @@ struct TripDetailView: View {
                 } label: {
                     Label("Export Trip (JSON)", systemImage: "square.and.arrow.up")
                 }
+                .accessibilityIdentifier("exportTrip")
             } footer: {
                 Text("Exports a Packing Buddy file compatible with the web app.")
             }

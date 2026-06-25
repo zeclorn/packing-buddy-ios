@@ -56,6 +56,7 @@ struct SuitcaseView: View {
                 } label: {
                     Label("Add Garment", systemImage: "plus")
                 }
+                .accessibilityIdentifier("addGarment")
             }
             ToolbarItem(placement: .secondaryAction) {
                 Menu {

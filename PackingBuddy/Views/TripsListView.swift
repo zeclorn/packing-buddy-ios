@@ -20,6 +20,7 @@ struct TripsListView: View {
                     } label: {
                         TripRow(trip: trip)
                     }
+                    .accessibilityIdentifier("tripRow")
                 }
                 .onDelete(perform: deleteTrips)
             }
@@ -29,6 +30,7 @@ struct TripsListView: View {
                     Button(action: addTrip) {
                         Label("Add Trip", systemImage: "plus")
                     }
+                    .accessibilityIdentifier("addTrip")
                 }
                 ToolbarItem(placement: .secondaryAction) {
                     Button {
@@ -36,6 +38,7 @@ struct TripsListView: View {
                     } label: {
                         Label("Import Trip", systemImage: "square.and.arrow.down")
                     }
+                    .accessibilityIdentifier("importTrip")
                 }
             }
             .overlay {
