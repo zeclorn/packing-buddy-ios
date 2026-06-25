@@ -2,25 +2,29 @@ import SwiftUI
 import SwiftData
 import PackingBuddyCore
 
-/// Home screen: the list of trips, with create/delete/import. On iPad/Mac this is
-/// the primary column of a future split view; on iPhone it's a navigation stack.
+/// Home screen: a sidebar of trips beside the selected trip's detail. On iPad and
+/// Mac this is a two-column split view; on iPhone it collapses to a navigation
+/// stack (sidebar first, pushing the detail when a trip is chosen).
 struct TripsListView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \TripModel.createdAt, order: .reverse) private var trips: [TripModel]
 
+    @State private var selectedTripID: PersistentIdentifier?
     @State private var showingImporter = false
     @State private var importError: ImportAlert?
 
+    private var selectedTrip: TripModel? {
+        guard let id = selectedTripID else { return nil }
+        return trips.first { $0.persistentModelID == id }
+    }
+
     var body: some View {
-        NavigationStack {
-            List {
+        NavigationSplitView {
+            List(selection: $selectedTripID) {
                 ForEach(trips) { trip in
-                    NavigationLink {
-                        TripDetailView(trip: trip)
-                    } label: {
-                        TripRow(trip: trip)
-                    }
-                    .accessibilityIdentifier("tripRow")
+                    TripRow(trip: trip)
+                        .tag(trip.persistentModelID)
+                        .accessibilityIdentifier("tripRow")
                 }
                 .onDelete(perform: deleteTrips)
             }
@@ -56,6 +60,18 @@ struct TripsListView: View {
             .alert(item: $importError) { alert in
                 Alert(title: Text(alert.title), message: Text(alert.message), dismissButton: .default(Text("OK")))
             }
+        } detail: {
+            NavigationStack {
+                if let trip = selectedTrip {
+                    TripDetailView(trip: trip)
+                } else {
+                    ContentUnavailableView(
+                        "Select a Trip",
+                        systemImage: "suitcase.rolling",
+                        description: Text("Choose a trip from the list, or create a new one.")
+                    )
+                }
+            }
         }
     }
 
@@ -66,10 +82,14 @@ struct TripsListView: View {
             endDate: AppDates.todayISO(offsetDays: 3)
         )
         context.insert(trip)
+        selectedTripID = trip.persistentModelID
     }
 
     private func deleteTrips(at offsets: IndexSet) {
         for index in offsets {
+            if trips[index].persistentModelID == selectedTripID {
+                selectedTripID = nil
+            }
             context.delete(trips[index])
         }
     }
