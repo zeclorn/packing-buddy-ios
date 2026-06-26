@@ -2,8 +2,8 @@ import Foundation
 import SwiftData
 import PackingBuddyCore
 
-// Persisted SwiftData models. Shapes are kept CloudKit-safe so sync can be turned
-// on later without a migration: every stored property has a default, every
+// Persisted SwiftData models, synced via CloudKit (see PackingBuddyApp). The
+// shapes are CloudKit-compatible: every stored property has a default, every
 // relationship is optional with an explicit inverse, and there are no unique
 // constraints (de-duplication happens in app logic on import).
 
