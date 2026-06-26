@@ -38,6 +38,10 @@ targets:
         SUPPORTS_MACCATALYST: YES
         DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER: NO
         CODE_SIGN_STYLE: Automatic
+        # iCloud/CloudKit so trips sync across the user's devices. Requires a
+        # paid Apple Developer account; set DEVELOPMENT_TEAM above and Xcode
+        # (signed in) will create the `iCloud.com.zeclorn.PackingBuddy` container.
+        CODE_SIGN_ENTITLEMENTS: PackingBuddy/PackingBuddy.entitlements
 
   PackingBuddyUITests:
     type: bundle.ui-testing
