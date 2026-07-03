@@ -9,13 +9,13 @@ struct TripsListView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \TripModel.createdAt, order: .reverse) private var trips: [TripModel]
 
-    @State private var selectedTripID: PersistentIdentifier?
+    @State private var selectedTripID: String?
     @State private var showingImporter = false
     @State private var importError: ImportAlert?
 
     private var selectedTrip: TripModel? {
         guard let id = selectedTripID else { return nil }
-        return trips.first { $0.persistentModelID == id }
+        return trips.first { $0.id == id }
     }
 
     var body: some View {
@@ -23,7 +23,7 @@ struct TripsListView: View {
             List(selection: $selectedTripID) {
                 ForEach(trips) { trip in
                     TripRow(trip: trip)
-                        .tag(trip.persistentModelID)
+                        .tag(trip.id)
                         .accessibilityIdentifier("tripRow")
                 }
                 .onDelete(perform: deleteTrips)
@@ -82,12 +82,12 @@ struct TripsListView: View {
             endDate: AppDates.todayISO(offsetDays: 3)
         )
         context.insert(trip)
-        selectedTripID = trip.persistentModelID
+        selectedTripID = trip.id
     }
 
     private func deleteTrips(at offsets: IndexSet) {
         for index in offsets {
-            if trips[index].persistentModelID == selectedTripID {
+            if trips[index].id == selectedTripID {
                 selectedTripID = nil
             }
             context.delete(trips[index])
